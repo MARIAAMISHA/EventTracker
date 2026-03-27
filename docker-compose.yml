@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  eventtracker:
+    build: .
+    container_name: eventtracker
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+# Optional: add a database if you want
+# db:
+#   image: postgres:18
+#   container_name: local_pgdb
+#   environment:
+#     POSTGRES_USER: user
+#     POSTGRES_PASSWORD: password
+#     POSTGRES_DB: eventdb
+#   ports:
+#     - "5432:5432"
+#   volumes:
+#     - db_data:/var/lib/postgresql/data
+
+# volumes:
+#   db_data:

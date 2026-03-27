@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Event Tracker</title>
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f1f5f9;
+}
+
+.container{
+    display:flex;
+    height:100vh;
+}
+
+.sidebar{
+    width:220px;
+    background:#1e293b;
+    color:white;
+    padding:20px;
+}
+
+.sidebar button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    background:#3b82f6;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.sidebar button:hover{
+    background:#2563eb;
+}
+
+.content{
+    flex:1;
+    padding:30px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    margin-bottom:10px;
+}
+
+button{
+    padding:10px 15px;
+    background:#6366f1;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+
+.saveBtn{
+    background:#10b981;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:14px;
+    margin-top:10px;
+}
+
+.saveBtn:hover{
+    background:#059669;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+table,th,td{
+    border:1px solid #ddd;
+}
+
+th,td{
+    padding:10px;
+    text-align:left;
+}
+
+.deleteBtn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:5px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+#calendarView{
+    width:350px;
+}
+
+/* ===== Stats ===== */
+.statNumber{
+    font-size:32px;
+    font-weight:bold;
+    color:#2563eb;
+}
+
+.statLabel{
+    font-size:20px;
+}
+
+/* ===== Welcome & Countdown ===== */
+.welcome-title {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 36px;
+    font-weight: bold;
+    color: #2563eb;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.countdown-title {
+    font-family: 'Arial', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #10b981;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.event-name-display {
+    font-family: 'Georgia', serif;
+    font-size: 28px;
+    font-weight: bold;
+    color: #ef4444;
+    text-align: center;
+    margin: 5px 0;
+}
+
+.countdown-timer-display {
+    font-family: 'Courier New', monospace;
+    font-size: 22px;
+    color: #1e293b;
+    text-align: center;
+    margin-top: 5px;
+}
+
+/* ===== Event Category Badges ===== */
+.event-category {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: white;
+    font-weight: 500;
+}
+
+.category-Work { background: #2563eb; }
+.category-Personal { background: #f59e0b; }
+.category-Study { background: #10b981; }
+.category-Holiday { background: #ef4444; }
+
+/* ===== Calendar Day Events ===== */
+.event-card {
+    background: #ffffff;
+    border-left: 5px solid #4CAF50;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.event-name {
+    font-weight: 600;
+    color: #333;
+}
+
+.event-time {
+    background: #4CAF50;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>Event Tracker</h2>
+
+<button onclick="showPage('welcome')">Home</button>
+<button onclick="showPage('add')">Add Event</button>
+<button onclick="showPage('events')">View Events</button>
+<button onclick="showPage('stats')">Statistics</button>
+<button onclick="showPage('calendar')">Calendar</button>
+
+</div>
+
+<div class="content">
+
+<div id="welcome" class="card">
+    <h1 class="welcome-title">Welcome to Smart Event Tracker</h1>
+    <h3 class="countdown-title">Next Event Countdown</h3>
+    <p id="nextEventName" class="event-name-display">exam</p>
+    <p id="countdownTimer" class="countdown-timer-display"></p>
+</div>
+
+<div id="add" class="card" style="display:none;">
+
+<h2>Add Event</h2>
+
+<input id="name" placeholder="Event Name">
+<input id="date" type="date">
+<input id="time" type="time">
+<input id="place" placeholder="Place">
+
+<select id="priority">
+<option value="Low">Low Priority</option>
+<option value="Medium">Medium Priority</option>
+<option value="High">High Priority</option>
+</select>
+
+<select id="category">
+<option value="Work">Work</option>
+<option value="Personal">Personal</option>
+<option value="Study">Study</option>
+<option value="Holiday">Holiday</option>
+</select>
+
+<button class="saveBtn" onclick="addEvent()">Save Event</button>
+
+</div>
+
+<div id="events" class="card" style="display:none;">
+
+<h2>Event List</h2>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Date</th>
+<th>Time</th>
+<th>Place</th>
+<th>Priority</th>
+<th>Category</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="eventTable"></tbody>
+</table>
+
+</div>
+
+<div id="stats" class="card" style="display:none;">
+
+<h2>Statistics</h2>
+
+<p class="statLabel">Total Events:
+<span id="totalEvents" class="statNumber"></span>
+</p>
+
+<p class="statLabel">Today's Events:
+<span id="todayEvents" class="statNumber"></span>
+</p>
+
+<canvas id="priorityChart"></canvas>
+
+</div>
+
+<div id="calendar" style="display:none;">
+
+<h2>Calendar</h2>
+
+<div id="calendarView"></div>
+
+<h3>Events on Selected Date</h3>
+
+<div id="dayEvents"></div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+// ================== Existing JS + Category Feature ==================
+let calendar;
+
+function showPage(page){
+let pages=["welcome","add","events","stats","calendar"];
+pages.forEach(p=>{document.getElementById(p).style.display="none";});
+document.getElementById(page).style.display="block";
+if(page==="events") loadEvents();
+if(page==="stats") loadStats();
+if(page==="calendar"){setTimeout(function(){calendar.render();},100);}
+}
+
+function addEvent(){
+let event={
+    name: document.getElementById("name").value,
+    date: document.getElementById("date").value,
+    time: document.getElementById("time").value,
+    place: document.getElementById("place").value,
+    priority: document.getElementById("priority").value,
+    category: document.getElementById("category").value
+};
+
+fetch("/events",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(event)
+})
+.then(res=>res.json())
+.then(data=>{
+alert("Event Added");
+loadCountdown();
+});
+}
+
+function loadEvents(){
+fetch("/events")
+.then(res=>res.json())
+.then(data=>{
+let table=document.getElementById("eventTable");
+table.innerHTML="";
+data.forEach((e,index)=>{
+table.innerHTML+=`
+<tr>
+<td>${e.name}</td>
+<td>${e.date}</td>
+<td>${e.time}</td>
+<td>${e.place}</td>
+<td>${e.priority}</td>
+<td><span class="event-category category-${e.category}">${e.category}</span></td>
+<td><button class="deleteBtn" onclick="deleteEvent(${index})">Delete</button></td>
+</tr>`;
+});
+});
+}
+
+function deleteEvent(index){
+fetch("/delete/"+index,{method:"DELETE"}).then(()=>loadEvents());
+}
+
+function loadStats(){
+fetch("/events")
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("totalEvents").innerText=data.length;
+let today=new Date().toISOString().split("T")[0];
+let todayEvents=data.filter(e=>e.date===today);
+document.getElementById("todayEvents").innerText=todayEvents.length;
+let high=0,medium=0,low=0;
+data.forEach(e=>{
+if(e.priority==="High") high++;
+else if(e.priority==="Medium") medium++;
+else low++;
+});
+let ctx=document.getElementById("priorityChart");
+new Chart(ctx,{
+type:"pie",
+data:{
+labels:["High","Medium","Low"],
+datasets:[{
+data:[high,medium,low],
+backgroundColor:["#ef4444","#f59e0b","#10b981"]
+}]
+}
+});
+});
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+var calendarEl=document.getElementById("calendarView");
+calendar=new FullCalendar.Calendar(calendarEl,{
+initialView:"dayGridMonth",
+dateClick:function(info){
+let selectedDate=info.dateStr;
+fetch("/events").then(res=>res.json()).then(data=>{
+let list=document.getElementById("dayEvents");
+list.innerHTML="";
+let events=data.filter(e=>e.date===selectedDate);
+if(events.length===0){list.innerHTML="<li>No events</li>";}
+events.forEach(e=>{
+list.innerHTML+=`
+<div class="event-card">
+<span class="event-name">${e.name}</span>
+<span class="event-time">${e.time}</span>
+<span class="event-category category-${e.category}">${e.category}</span>
+</div>`;
+});
+});
+}
+});
+calendar.render();
+loadCountdown();
+});
+
+function loadCountdown(){
+fetch("/events")
+.then(res=>res.json())
+.then(data=>{
+if(data.length===0) return;
+let today=new Date();
+let future=data.filter(e=>new Date(e.date)>=today);
+future.sort((a,b)=>new Date(a.date)-new Date(b.date));
+let next=future[0];
+if(!next) return;
+document.getElementById("nextEventName").innerText=next.name;
+let eventDate=new Date(next.date);
+setInterval(function(){
+let now=new Date();
+let diff=eventDate-now;
+let days=Math.floor(diff/(1000*60*60*24));
+let hours=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+document.getElementById("countdownTimer").innerText=days+" Days "+hours+" Hours";
+},1000);
+});
+}
+
+</script>
+
+</body>
+</html>
+```
+
+
+
+
